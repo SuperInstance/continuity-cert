@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.70"
 name = "continuity-cert"
-version = "0.1.0"
+version = "0.2.0"
 build = false
 publish = true
 autolib = false
@@ -35,6 +35,10 @@ keywords = [
 categories = ["cryptography"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/SuperInstance/continuity-cert"
+
+[features]
+default = []
+sig = ["dep:determinism-cert"]
 
 [lib]
 name = "continuity_cert"
@@ -64,9 +68,32 @@ path = "tests/golden.rs"
 name = "kill_no_evidence"
 path = "tests/kill_no_evidence.rs"
 
+[[test]]
+name = "kills_020"
+path = "tests/kills_020.rs"
+
+[[test]]
+name = "lineage"
+path = "tests/lineage.rs"
+
+[[test]]
+name = "retirement"
+path = "tests/retirement.rs"
+
+[[test]]
+name = "signed"
+path = "tests/signed.rs"
+required-features = ["sig"]
+
+[dependencies.determinism-cert]
+version = "0.2.0"
+features = ["sig"]
+optional = true
+default-features = false
+
 [dependencies.honest-core]
-version = "0.1.2"
+version = "=0.1.2"
 default-features = false
 
 [dependencies.receipt-ledger]
-version = "0.1.0"
+version = "=0.1.0"

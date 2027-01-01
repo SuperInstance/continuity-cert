@@ -1,110 +1,79 @@
-# RESULTS — continuity-cert 0.1.0, stage 1 (provable identity continuity)
+# RESULTS — continuity-cert 0.2.0
 
-Date: 2026-12-30. publish=false. Built only in `.research-cache/rnd/continuity-cert/`.
-The organ: LINEAGE (mortality/succession) of the constitutional stack — the Ship of Theseus:
-when a persistent agent's model, memory, runtime or org changes, what proves instance N+1 is a
-legitimate continuation of instance N?
+Measured on this box after PRE-REGISTRATION.md was frozen
+(sha256 `0ff8c87a35b015426e3aa2a47f22f110484bec63fc40f2e3d0d22af113c9b1be`).
+Kills were not re-tuned.
 
-## [measured] Test counts
+## Consult
 
-| Gate | Result |
-|---|---|
-| `cargo test` (stable 1.99.1) | **32 passed / 0 failed** — 12 unit + 19 integration (6 files) + 1 doctest (8 binaries) |
-| `cargo +1.70.0 test` | **32 passed / 0 failed** (8 binaries ok, 0 failures) |
-| Cargo.lock aside/restore | **byte-identical** — sha256 `85c7c7697c237bcbec49124fe2ca60adc6b472dc38b066d1546c674b7b16925c` before and after the 1.70 run (lock v3, house convention) |
-| `cargo clippy --all-targets -- -D warnings` | **clean** |
-| `cargo fmt --check` | **clean** |
-| Deps | `receipt-ledger 0.1.0` + `honest-core 0.1.2` only (+ their own family deps); zero new third-party deps |
-| `#![forbid(unsafe_code)]`, MSRV 1.70 | set and verified |
+Claude Haiku 4.5 and Gemini 3.5 Flash were asked the wrong-key verdict and
+the signed-byte binding before the freeze. Claude recommended Drifts for a
+valid wrong-key signature. Gemini recommended Severed and full-CER1
+signing. The freeze took Severed and full-CER1 signing. Both models agreed
+that a Drifts hop contaminates a lineage with no Severed hop.
 
-## [measured] Three-valued verdict evidence
+## Gate
 
-The three values stay distinct and map onto the closed `honest-core` vocabulary
-(unit test `only_continues_maps_to_accept` asserts no Drifts/Severed variant is ever an acceptance):
+| Command | Result |
+| --- | --- |
+| `cargo test --locked` stable 1.99.1, default features | 39/39 |
+| `cargo test --locked --features sig` stable | 42/42 |
+| `cargo +1.70.0 test --locked` default | 39/39 |
+| `cargo +1.75.0 test --locked --features sig` | 42/42 |
+| `cargo +1.101.0 clippy --all-targets -- -D warnings` default and `sig` | clean |
+| `cargo fmt --check` | clean |
 
-| ContinuityVerdict | code | honest-core Verdict |
-|---|---|---|
-| `Continues` | `CONTINUES` | `Accept` |
-| `Drifts(ConsentAbsent)` | `DRIFTS/CONSENT-ABSENT` | `Refuse(Evidence)` |
-| `Drifts(PredecessorEvidenceLost)` | `DRIFTS/PREDECESSOR-EVIDENCE-LOST` | `Refuse(Evidence)` |
-| `Severed(NoEvidence)` | `SEVERED/NO-EVIDENCE` | `Refuse(UncertifiedClaim)` |
-| `Severed(IdentityMismatch)` | `SEVERED/IDENTITY-MISMATCH` | `Refuse(Malformed)` |
-| `Severed(ForgedLinkage)` | `SEVERED/FORGED-LINKAGE` | `Refuse(Malformed)` |
+`Cargo.lock` was generated with `cargo +1.70.0 generate-lockfile` and stayed
+format version 3. The lock-aside procedure was not needed.
 
-Mapping rationale: `Drifts` is "not enough evidence" -> `Refusal::Evidence`;
-`Severed(NoEvidence)` is a succession claim resting on no certificate at all ->
-`Refusal::UncertifiedClaim`; forged records violate the declared linkage rule ->
-`Refusal::Malformed`.
+0.1.0 baseline on this box was 32/32. 0.2.0 adds lineage, retirement, kill
+printers, and (with `sig`) the signed battery.
 
-## [measured] The kill (pre-registered): change without evidence -> Severed, never Continues
+Family pins are exact: `receipt-ledger =0.1.0`, `honest-core =0.1.2`. An
+earlier unlocked resolve selected honest-core 0.1.4; the goldens still
+matched, and the suite was re-gated after the exact pins.
 
-**NOT TRIGGERED — the primitive is sound at stage 1.** `tests/kill_no_evidence.rs` (3/3 pass):
+Clippy repair: `tests/kills_020.rs` no longer builds an unused evidence
+record in the no-evidence printer. The four change kinds are still counted.
 
-1. `change_without_evidence_is_severed_not_continues`: a model/runtime change with **no**
-   evidence presented — against a perfectly structured successor chain (rooted at the
-   predecessor's chain root, well-formed) — verifies `Severed(NoEvidence)`
-   (`REFUSE-UNCERTIFIED-CLAIM`), never `Continues`, never `Accept`.
-2. `kill_holds_for_every_change_kind_when_evidence_absent`: all four change kinds
-   (ModelUpgrade, MemoryAccumulation, RuntimeMigration, OrgHandoff) verify Severed with no
-   evidence; the same evidence, presented, verifies Continues — the difference is evidence
-   presentation, not chain structure.
-3. `severed_ruling_emits_a_receipt`: even the Severed refusal is receipted and chain-bound
-   (auditable refusal).
+## Kills
 
-Structural forgery is never laundered by consent (`tests/forged.rs`, 6/6 pass): forged
-predecessor root, foreign predecessor identity, forged successor root, successor ledger not
-rooted at the predecessor, fully-consented-but-forged records — all Severed. Structural
-checks fire before completeness checks.
+| Kill | Measured |
+| --- | --- |
+| K1 no-evidence change, 4 kinds | `no_evidence_severed 4/4` |
+| K2 six forged controls | `forged_controls_severed 6/6` |
+| K3 valid signature from the wrong key | `wrong_key_rejected 2/2` |
+| K4 forged signatures | `forged_signatures_rejected 3/3` |
+| K5 severed hop severs the lineage | `lineage_severed_hop 1/1` |
+| K6 legacy goldens vs 0.1.0 | `legacy_goldens 7/7` |
 
-## [measured] Golden pins (fixed fixture: 2 predecessor receipts over DEFAULT_GENESIS;
-successor ledger rooted at the predecessor root; model upgrade with consent; HLC 1700000000000:0)
+K3 detail: both planted cases returned `Severed(ForgedSignature)` and not
+`Continues`. The first used a TEST 2 consent signature that verifies under
+the TEST 2 public key. The second used a witness signature that verifies
+under a different witness key while the trusted witness key stayed the
+fixture key.
 
-- predecessor chain root: `290c98f4ae9197dddd183b6db317632055f742683ee34a08ca2d1ca7db1155f6`
-- successor chain root: `3e28bde63c9b24494f9a08c9508234a7f855607524e87c361df88444b83c634e`
-- evidence record digest (CER1): `c98824fc2b0b41b097e6e35e27a20e0b9013299d24b734234c4dda3ffbd39fb5`
-- Continues ruling payload (CCPAY1): `29f702c1e04c445499fced090aef1418b5b0f420861a76576186ace91606b9e5`
-- Severed/NoEvidence ruling payload: `492e5588596d35b395ab7c352c65cc5b25b14c0fed23cdf3d554256e46d8b995`
-- bound successor ledger image sha256 (2 records + ruling): `e25198078d4a9a93808709d687665bd2b36e50a32fe25bf8b5087f1c7f95aab6`
-- final chain head after the ruling receipt: `f3304265115f951cc014770c6735ed524205f4c9bc0c40cfe6b828974d02029e`
-- Two-run determinism (`tests/determinism.rs`, 3/3 pass): evidence encodings, evidence digests,
-  ruling payload digests, receipt encodings, bound ledger images and heads are byte-identical
-  across independent runs — for Continues, Severed and Drifts alike.
+## Supporting measurements
 
-## Threat model — what continuity proves and does not
+- A correctly signed fixture returns `Continues` under
+  `verify_continuity_signed`, and the same fixture still returns
+  `Continues` under legacy `verify_continuity`. [measured]
+- Retirement hook: `retirement_hook 2/2`. The accepted bytes are a real
+  forget-cert 0.2.1 logical-erasure receipt from a scratch run. Bad magic
+  is rejected. [measured]
+- Empty lineage returns `Severed(NoEvidence)`. [measured]
+- Two Continues hops fold to Continues. [measured]
 
-**Proves (given an out-of-band anchored `PredecessorRecord`):**
+## Blast radius
 
-1. The successor's audit ledger is cryptographically rooted at the preserved predecessor
-   chain root (genesis check) and its claimed head is the ledger's actual head.
-2. The evidence names the preserved predecessor identity (no name-swap).
-3. Evolution consent was attested (presence) and the predecessor's own evidence was preserved.
-4. The ruling itself is receipted: every verdict — Continues, Drifts, Severed — is an auditable,
-   chain-bound `receipt-ledger` Receipt.
-5. The three values are exhaustive and disjoint: no input verifies Continues without
-   evidence + consent + valid linkage; unconsented change is Drifts; forged or absent linkage is
-   Severed.
+crates.io reverse dependencies for continuity-cert: total 1, and that row
+is `continuity-cert =0.1.0` itself. No other published consumer. The
+crate's own suite is the re-gate.
 
-**Does not prove:**
+## What stayed [design]
 
-1. **Consent/witness validity** — stage 1 checks presence of attestation digests, not
-   signatures. A forged consent *digest* passes presence. (Stage 2.)
-2. **Behavioural continuity** — `Continues` is about chain linkage and consent, not about the
-   successor acting like the predecessor. A legitimate continuation can still degrade.
-3. **Provenance of the preserved record** — the `PredecessorRecord` is the trust root; an
-   adversary controlling both it and the successor chain can manufacture consistent evidence.
-   Its chain root must be anchored out of band (published/witnessed/pinned).
-4. **Forgetting/retirement** — linkage to verifiable forgetting (forget-cert) is not wired in
-   here; retirement is stage 2+.
-
-## What stage 2 needs
-
-1. **Real signature verification** on consent and witness attestations (public-key crypto over
-   the CER1/consent canonical bytes), bound to the identities' `public_id` key material.
-2. **Out-of-band anchoring** of `PredecessorRecord`s (publish the predecessor root; verify the
-   successor chain against an `honest_core::Anchor`, not just its own head).
-3. **Transitive lineage**: multi-hop succession chains (N -> N+1 -> N+2) with per-hop rulings
-   and a lineage-root aggregation.
-4. **Retirement link**: wiring a severed/retired succession into forget-cert (verifiable
-   forgetting of the predecessor's live credentials).
-5. Possibly policy integration: a Drifts ruling as an input to policy-chain governance
-   (quorum for unconsented evolution).
+- Out-of-band anchoring of `PredecessorRecord` and witness keys.
+- Behavioural continuity.
+- Lineage fork detection when one predecessor key signs two successors.
+- Reimplementing forget-cert erasure verification.
+- Publishing. Root gates and publishes.

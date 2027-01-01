@@ -67,13 +67,15 @@ impl core::fmt::Display for ChangeKind {
 }
 
 /// An evolution consent attestation: a digest of the predecessor's consent
-/// to this change. Presence is asserted here; verifying the consent
-/// signature is stage 2 (see the threat model in RESULTS.md).
+/// to this change. [`crate::verify_continuity`] checks presence. With
+/// feature `sig`, [`crate::verify_continuity_signed`] also checks the
+/// predecessor's Ed25519 signature over the CER1 record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Consent(pub Digest);
 
 /// A witness attestation for the continuity event: a digest of the witness
-/// record. Like consent, signature verification is stage 2.
+/// record. Like consent, [`crate::verify_continuity`] checks presence.
+/// With feature `sig`, the signed verifier checks the witness signature.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Witness(pub Digest);
 

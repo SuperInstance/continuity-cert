@@ -1,0 +1,239 @@
+ROOTGATE continuity-cert msrv=1.70.0 feat=none src=/home/proart/tmp/wt-grok2-continuity/breakthroughs/rnd/continuity-cert
+--- prereg sidecars
+PRE-REGISTRATION.md: OK
+--- prereg md hashes
+0ff8c87a35b015426e3aa2a47f22f110484bec63fc40f2e3d0d22af113c9b1be  PRE-REGISTRATION.md
+=== stable_test
+   Compiling honest-core v0.1.2
+   Compiling weight-journal v0.1.2
+   Compiling receipt-ledger v0.1.0
+   Compiling continuity-cert v0.2.0 (/home/proart/tmp/rootgate/continuity-cert)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.90s
+     Running unittests src/lib.rs (target/debug/deps/continuity_cert-8d8b555cc364fd24)
+
+running 12 tests
+test evidence::tests::change_kind_wire_roundtrips ... ok
+test evidence::tests::consent_presence_is_a_single_tag_byte ... ok
+test evidence::tests::digest_is_deterministic_and_consent_sensitive ... ok
+test evidence::tests::encoding_has_fixed_widths ... ok
+test identity::tests::different_key_material_gives_different_identifiers ... ok
+test identity::tests::display_is_lowercase_hex ... ok
+test identity::tests::identifier_is_deterministic_sha256_of_key_material ... ok
+test identity::tests::identity_separates_identifier_from_lineage_root ... ok
+test verify::tests::honest_mapping_is_the_closed_vocabulary ... ok
+test verify::tests::only_continues_maps_to_accept ... ok
+test verify::tests::verdict_codes_are_stable ... ok
+test verify::tests::verdict_tags_are_closed_three_values ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/continues.rs (target/debug/deps/continues-c3f8953a746dde8d)
+
+running 3 tests
+test successor_root_is_verified_head_at_verification_time ... ok
+test ruling_receipt_is_chain_bound ... ok
+test controlled_evolution_continues_for_every_change_kind ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/determinism.rs (target/debug/deps/determinism-22b1124bb7fa66a1)
+
+running 3 tests
+test bound_ledgers_are_identical_across_runs ... ok
+test two_runs_are_byte_identical ... ok
+test negative_rulings_are_deterministic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/drifts.rs (target/debug/deps/drifts-f4a2526bd1bf3500)
+
+running 3 tests
+test drifts_is_distinct_from_continues_and_severed ... ok
+test lost_predecessor_evidence_drifts ... ok
+test unconsented_change_drifts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forged.rs (target/debug/deps/forged-1121a4e296b75c7e)
+
+running 6 tests
+test consent_does_not_launder_forgery ... ok
+test forged_ruling_emits_a_receipt ... ok
+test foreign_predecessor_identity_is_severed ... ok
+test forged_predecessor_root_is_severed ... ok
+test forged_successor_root_is_severed ... ok
+test successor_ledger_not_rooted_at_predecessor_is_severed ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/golden.rs (target/debug/deps/golden-d26942c3abcc984c)
+
+running 1 test
+test golden_pinned_verdicts_and_receipts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kill_no_evidence.rs (target/debug/deps/kill_no_evidence-968b58641acedd49)
+
+running 3 tests
+test severed_ruling_emits_a_receipt ... ok
+test change_without_evidence_is_severed_not_continues ... ok
+test kill_holds_for_every_change_kind_when_evidence_absent ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/kills_020.rs (target/debug/deps/kills_020-239673cbba54998e)
+
+running 3 tests
+test forged_controls_severed_denominator ... ok
+test legacy_goldens_denominator ... ok
+test no_evidence_severed_denominator ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lineage.rs (target/debug/deps/lineage-a90b9292dfacb33f)
+
+running 3 tests
+test empty_lineage_is_severed ... ok
+test severed_hop_severs_the_whole_lineage ... ok
+test two_continues_hops_fold_to_continues ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retirement.rs (target/debug/deps/retirement-b7febce99f9a220e)
+
+running 1 test
+test retirement_hook_accepts_real_receipt_and_rejects_bad_magic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests continuity_cert
+
+running 1 test
+test src/lib.rs - (line 33) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+stable_test_EXIT=0
+=== msrv_test
+   Compiling weight-journal v0.1.2
+   Compiling honest-core v0.1.2
+   Compiling receipt-ledger v0.1.0
+   Compiling continuity-cert v0.2.0 (/home/proart/tmp/rootgate/continuity-cert)
+    Finished test [unoptimized + debuginfo] target(s) in 24.76s
+     Running unittests src/lib.rs (target/debug/deps/continuity_cert-74d5a8e37e192f6d)
+
+running 12 tests
+test evidence::tests::consent_presence_is_a_single_tag_byte ... ok
+test evidence::tests::change_kind_wire_roundtrips ... ok
+test identity::tests::different_key_material_gives_different_identifiers ... ok
+test identity::tests::identifier_is_deterministic_sha256_of_key_material ... ok
+test evidence::tests::digest_is_deterministic_and_consent_sensitive ... ok
+test identity::tests::display_is_lowercase_hex ... ok
+test verify::tests::verdict_tags_are_closed_three_values ... ok
+test verify::tests::honest_mapping_is_the_closed_vocabulary ... ok
+test verify::tests::verdict_codes_are_stable ... ok
+test verify::tests::only_continues_maps_to_accept ... ok
+test evidence::tests::encoding_has_fixed_widths ... ok
+test identity::tests::identity_separates_identifier_from_lineage_root ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/continues.rs (target/debug/deps/continues-e4dd87fc79899fdb)
+
+running 3 tests
+test successor_root_is_verified_head_at_verification_time ... ok
+test ruling_receipt_is_chain_bound ... ok
+test controlled_evolution_continues_for_every_change_kind ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/determinism.rs (target/debug/deps/determinism-40de46aa3fdfc157)
+
+running 3 tests
+test bound_ledgers_are_identical_across_runs ... ok
+test negative_rulings_are_deterministic ... ok
+test two_runs_are_byte_identical ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/drifts.rs (target/debug/deps/drifts-7ae6f2800b57ecd0)
+
+running 3 tests
+test unconsented_change_drifts ... ok
+test lost_predecessor_evidence_drifts ... ok
+test drifts_is_distinct_from_continues_and_severed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forged.rs (target/debug/deps/forged-28ced258bd39dcac)
+
+running 6 tests
+test forged_predecessor_root_is_severed ... ok
+test forged_ruling_emits_a_receipt ... ok
+test forged_successor_root_is_severed ... ok
+test successor_ledger_not_rooted_at_predecessor_is_severed ... ok
+test foreign_predecessor_identity_is_severed ... ok
+test consent_does_not_launder_forgery ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/golden.rs (target/debug/deps/golden-739b4764f9c2e047)
+
+running 1 test
+test golden_pinned_verdicts_and_receipts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kill_no_evidence.rs (target/debug/deps/kill_no_evidence-a33602e71cdaa0f9)
+
+running 3 tests
+test change_without_evidence_is_severed_not_continues ... ok
+test severed_ruling_emits_a_receipt ... ok
+test kill_holds_for_every_change_kind_when_evidence_absent ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kills_020.rs (target/debug/deps/kills_020-c0c8b7e447f5b549)
+
+running 3 tests
+test legacy_goldens_denominator ... ok
+test no_evidence_severed_denominator ... ok
+test forged_controls_severed_denominator ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lineage.rs (target/debug/deps/lineage-c70319e567232f3c)
+
+running 3 tests
+test empty_lineage_is_severed ... ok
+test two_continues_hops_fold_to_continues ... ok
+test severed_hop_severs_the_whole_lineage ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retirement.rs (target/debug/deps/retirement-ffd9a67b01f4c0c1)
+
+running 1 test
+test retirement_hook_accepts_real_receipt_and_rejects_bad_magic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests continuity_cert
+
+running 1 test
+test src/lib.rs - (line 33) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+msrv_test_EXIT=0
+=== clippy1101
+    Checking honest-core v0.1.2
+    Checking weight-journal v0.1.2
+    Checking receipt-ledger v0.1.0
+    Checking continuity-cert v0.2.0 (/home/proart/tmp/rootgate/continuity-cert)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.48s
+clippy1101_EXIT=0
+=== fmt
+fmt_EXIT=0
+SUMMARY continuity-cert feat=none stable=0 msrv=0 clippy=0 fmt=0 prereg=0

@@ -81,6 +81,10 @@ pub enum Severed {
     /// The claimed chain linkage fails verification against the preserved
     /// predecessor record or the successor's own ledger.
     ForgedLinkage,
+    /// A consent or witness signature failed verification, or the signing
+    /// key does not match the predecessor identity. Returned only by the
+    /// signed verifier; legacy [`verify_continuity`] never emits this.
+    ForgedSignature,
 }
 
 impl Severed {
@@ -90,6 +94,7 @@ impl Severed {
             Self::NoEvidence => 0,
             Self::IdentityMismatch => 1,
             Self::ForgedLinkage => 2,
+            Self::ForgedSignature => 3,
         }
     }
 
@@ -99,6 +104,7 @@ impl Severed {
             Self::NoEvidence => "no-evidence",
             Self::IdentityMismatch => "identity-mismatch",
             Self::ForgedLinkage => "forged-linkage",
+            Self::ForgedSignature => "forged-signature",
         }
     }
 }
@@ -139,6 +145,7 @@ impl ContinuityVerdict {
                 Severed::NoEvidence => "SEVERED/NO-EVIDENCE",
                 Severed::IdentityMismatch => "SEVERED/IDENTITY-MISMATCH",
                 Severed::ForgedLinkage => "SEVERED/FORGED-LINKAGE",
+                Severed::ForgedSignature => "SEVERED/FORGED-SIGNATURE",
             },
         }
     }
@@ -169,8 +176,9 @@ impl ContinuityVerdict {
     ///   accepted.
     /// - Severed(NoEvidence) -> Refuse(UncertifiedClaim): the succession
     ///   claim rests on no certificate at all.
-    /// - Severed(IdentityMismatch | ForgedLinkage) -> Refuse(Malformed): the
-    ///   record violates the declared linkage rule.
+    /// - Severed(IdentityMismatch | ForgedLinkage | ForgedSignature) ->
+    ///   Refuse(Malformed): the record violates the declared linkage or
+    ///   signature rule.
     pub const fn to_honest(self) -> Verdict {
         match self {
             Self::Continues => Verdict::Accept,
@@ -246,6 +254,17 @@ pub fn verify_continuity(
         }
     };
 
+    seal_ruling(verdict, evidence, predecessor, successor_ledger, stamp)
+}
+
+/// Build the receipted ruling for an already decided verdict.
+pub(crate) fn seal_ruling(
+    verdict: ContinuityVerdict,
+    evidence: Option<&ContinuityEvidence>,
+    predecessor: &PredecessorRecord,
+    successor_ledger: &Ledger,
+    stamp: &RulingStamp,
+) -> ContinuityRuling {
     let payload_digest = ruling_payload_digest(verdict, evidence, predecessor, successor_ledger);
     let honest_verdict = verdict.to_honest();
     let receipt = Receipt::new(
@@ -400,6 +419,7 @@ mod tests {
             ContinuityVerdict::Severed(Severed::NoEvidence),
             ContinuityVerdict::Severed(Severed::IdentityMismatch),
             ContinuityVerdict::Severed(Severed::ForgedLinkage),
+            ContinuityVerdict::Severed(Severed::ForgedSignature),
         ];
         for v in all {
             assert!(!v.to_honest().accepted());

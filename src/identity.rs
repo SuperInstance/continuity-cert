@@ -5,8 +5,8 @@
 use honest_core::{Digest, Sha256};
 
 /// An agent's persistent identity identifier: the SHA-256 of its declared
-/// public-key material (a public-key-like identifier; stage 1 records it as
-/// a digest — signature verification of consents and witnesses is stage 2).
+/// public-key material. The signed verifier binds this identifier to the
+/// Ed25519 public key by hashing the raw 32-byte key.
 ///
 /// A newtype so an identity can never be confused with a chain root or any
 /// other digest in the family.

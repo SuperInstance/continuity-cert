@@ -92,9 +92,9 @@
 //!
 //! ## What this does not do
 //!
-//! - It does not verify consent or witness SIGNATURES yet: consent and
-//!   witness are attestation digests whose presence is checked, not
-//!   signatures whose validity is verified (stage 2).
+//! - [`verify_continuity`] still checks consent and witness presence only.
+//!   With feature `sig`, [`verify_continuity_signed`] checks Ed25519
+//!   signatures through determinism-cert 0.2.0.
 //! - It does not prove behavioural continuity: `Continues` says the chain
 //!   linkage and consent hold, not that the successor behaves like the
 //!   predecessor.
@@ -108,13 +108,28 @@
 
 pub mod evidence;
 pub mod identity;
+pub mod lineage;
+pub mod retirement;
 pub mod verify;
+
+#[cfg(feature = "sig")]
+pub mod signed;
 
 pub use evidence::{ChangeKind, Consent, ContinuityEvidence, Witness};
 pub use identity::{Identity, IdentityId};
+pub use lineage::{verify_lineage, LineageHop, LineageRuling};
+pub use retirement::{bind_retirement, RetirementBinding, RetirementError};
 pub use verify::{
     rule_and_bind, verify_continuity, ContinuityRuling, ContinuityVerdict, Drifted,
     PredecessorRecord, RulingStamp, Severed, ACTION, ACTOR,
+};
+
+#[cfg(feature = "sig")]
+pub use lineage::verify_lineage_signed;
+#[cfg(feature = "sig")]
+pub use signed::{
+    consent_message, identity_of_public_key, verify_continuity_signed, witness_message,
+    SignedAttestations,
 };
 
 pub use honest_core::{Digest, Refusal, Sha256, Verdict, WhereMeasured};
